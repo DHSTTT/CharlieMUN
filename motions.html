@@ -1,25 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MUN Control – Motions</title><link rel="stylesheet" href="css/style.css"></head>
+<title>MUN Control – Motions</title><link rel="stylesheet" href="css/style.css?v=3"></head>
 <body><header></header>
 <main class="grid">
   <section>
-    <div class="panel">
-      <h2>1. Call motions</h2>
-      <p class="muted">Select a motion type, choose the proposer, then add it to the floor. Repeat for every motion called, including several unmoderated or moderated caucuses.</p>
-      <div class="mlist" id="mlist"></div>
-    </div>
     <div class="panel" id="form">
-      <h2 id="mtitle">Select a motion type</h2>
+      <h2>1. Call a motion</h2>
+      <p class="muted">Choose the motion, then the proposer, then add it to the floor. Repeat for every motion called, including several unmoderated or moderated caucuses.</p>
+      <label for="mtype">Motion (most to least disruptive)</label>
+      <select id="mtype"></select>
       <p class="muted" id="mnote"></p>
-      <label for="p-prop">Proposer</label>
-      <select id="p-prop"></select>
-      <div data-f="title"><label for="p-title">Draft bill title</label><input id="p-title"></div>
-      <div data-f="topic"><label for="p-topic">Topic</label><input id="p-topic"></div>
-      <div data-f="min"><label for="p-min">Total duration (minutes, max 20)</label><input id="p-min" type="number" min="1" max="20" value="10"></div>
-      <div data-f="per"><label for="p-per">Seconds per speaker (max 120)</label><input id="p-per" type="number" min="10" max="120" value="60"></div>
-      <div data-f="pos"><label for="p-pos">Proposer speaks</label><select id="p-pos"><option value="first">First</option><option value="last">Last</option></select></div>
-      <div data-f="sec"><label for="p-sec">New speaking time (seconds)</label><input id="p-sec" type="number" min="10" max="600" value="60"></div>
+      <label for="p-prop">Proposer (type to search)</label>
+      <input id="p-prop" list="dlist" autocomplete="off" placeholder="Start typing a delegation">
+      <datalist id="dlist"></datalist>
+      <div data-f="title" class="hide"><label for="p-title">Draft bill title</label><input id="p-title"></div>
+      <div data-f="topic" class="hide"><label for="p-topic">Topic</label><input id="p-topic"></div>
+      <div data-f="min" class="hide"><label for="p-min">Total duration (minutes, max 20)</label><input id="p-min" type="number" min="1" max="20" value="10"></div>
+      <div data-f="per" class="hide"><label for="p-per">Seconds per speaker (max 120)</label><input id="p-per" type="number" min="10" max="120" value="60"></div>
+      <div data-f="pos" class="hide"><label for="p-pos">Proposer speaks</label><select id="p-pos"><option value="first">First</option><option value="last">Last</option></select></div>
+      <div data-f="sec" class="hide"><label for="p-sec">New speaking time (seconds)</label><input id="p-sec" type="number" min="10" max="600" value="60"></div>
       <p class="muted" id="err" role="alert"></p>
       <div class="row" style="margin-top:.8rem"><button id="add" disabled>Add to floor</button></div>
     </div>
@@ -39,4 +38,4 @@
     </div>
   </section>
 </main>
-<script src="js/store.js"></script><script src="js/motions.js"></script></body></html>
+<script src="js/store.js?v=3"></script><script src="js/motions.js?v=3"></script></body></html>
