@@ -25,19 +25,21 @@ const M = [
  ['Motion for a Vote of No Confidence', 'noconf', [], 'Passing opens a division on whether the House retains confidence in the Prime Minister.']
 ];
 let sel = -1;
-$('p-prop').innerHTML = '<option value="">Choose proposer</option>' + c.delegates.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+$('dlist').innerHTML = c.delegates.map(d => `<option value="${esc(d.name)}"></option>`).join('');
+$('mtype').innerHTML = '<option value="">Choose a motion</option>' + M.map((m, i) => `<option value="${i}">${i + 1}. ${esc(m[0])}</option>`).join('');
+const propId = () => { const v = $('p-prop').value.trim().toLowerCase(); const d = c.delegates.find(x => x.name.toLowerCase() === v); return d ? d.id : 0; };
 
-function renderTypes() {
-  $('mlist').innerHTML = M.map((m, i) => `<button data-i="${i}" class="${i === sel ? 'on' : ''}"><i>${i + 1}</i>${esc(m[0])}</button>`).join('');
-}
 function select(i) {
-  sel = i; const m = M[i];
-  $('mtitle').textContent = m[0]; $('mnote').textContent = m[3]; $('err').textContent = '';
+  sel = i;
+  document.querySelectorAll('[data-f]').forEach(el => el.classList.add('hide'));
+  $('err').textContent = '';
+  if (i < 0) { $('mnote').textContent = ''; $('add').disabled = true; return; }
+  const m = M[i];
+  $('mnote').textContent = m[3];
   document.querySelectorAll('[data-f]').forEach(el => el.classList.toggle('hide', !m[2].includes(el.dataset.f)));
   $('add').disabled = false; $('add').textContent = m[4] ? 'Log point' : 'Add to floor';
-  renderTypes();
 }
-$('mlist').onclick = e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); };
+$('mtype').onchange = () => select($('mtype').value === '' ? -1 : +$('mtype').value);
 
 const num = (id, lo, hi) => Math.min(hi, Math.max(lo, parseInt($(id).value, 10) || lo));
 function getF() { return { title: $('p-title').value.trim(), topic: $('p-topic').value.trim(), min: num('p-min', 1, 20), per: num('p-per', 10, 120), sec: num('p-sec', 10, 600), pos: $('p-pos').value }; }
@@ -58,10 +60,11 @@ function sortedFloor() {
 }
 
 $('add').onclick = () => {
-  const m = M[sel], f = getF(), prop = +$('p-prop').value;
-  if (!prop) { $('err').textContent = 'Choose a proposer.'; return; }
+  if (sel < 0) return;
+  const m = M[sel], f = getF(), prop = propId();
+  if (!prop) { $('err').textContent = 'Choose a proposer from the list of delegations.'; return; }
   if (m[1] === 'mod' && f.min * 60 < 2 * f.per) { $('err').textContent = 'Total time must allow at least two speakers.'; return; }
-  $('err').textContent = '';
+  $('err').textContent = ''; $('p-prop').value = '';
   if (m[4]) { logEntry(m, prop, '', 'Noted'); save(); render(); return; }
   c.floor.push({ idx: sel, proposer: prop, f, seq: Date.now() + Math.random(), tot: m[2].includes('min') ? f.min * 60 : 0, spk: m[2].includes('per') ? Math.floor(f.min * 60 / f.per) : 0 });
   save(); render();
@@ -107,4 +110,4 @@ $('floor').onclick = e => {
   c.floor = c.floor.filter(x => String(x.seq) !== s); save(); render();
 };
 $('clear').onclick = () => { c.floor = []; save(); render(); };
-renderTypes(); render();
+render();
