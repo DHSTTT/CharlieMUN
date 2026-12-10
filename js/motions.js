@@ -1,20 +1,22 @@
 const c = Store.load();
 if (!c) location.replace('index.html');
 header('motions');
-c.motions = c.motions || [];
+c.motions = c.motions || []; c.floor = c.floor || [];
 const $ = id => document.getElementById(id);
-// [name, action, fields, note] in the order of SROP 3.1
+const save = () => Store.save(c);
+const dname = id => { const d = c.delegates.find(x => x.id === id); return d ? d.name : '?'; };
+// [name, action, fields, note, isPoint] in SROP 3.1 order
 const M = [
- ['Point of Personal Privilege', null, [], 'A point, not a motion. Log only.'],
- ['Point of Order', null, [], 'A point, not a motion. Log only.'],
- ['Point of Parliamentary Inquiry', null, [], 'A point, not a motion. Log only.'],
- ['Right to Reply', null, [], 'A point, not a motion. Log only.'],
+ ['Point of Personal Privilege', null, [], 'A point, not a motion. It is logged straight away.', 1],
+ ['Point of Order', null, [], 'A point, not a motion. It is logged straight away.', 1],
+ ['Point of Parliamentary Inquiry', null, [], 'A point, not a motion. It is logged straight away.', 1],
+ ['Right to Reply', null, [], 'A point, not a motion. It is logged straight away.', 1],
  ['Motion to Adjourn/Suspend Debate', null, [], 'Log only.'],
  ['Motion to Table the Question', null, [], 'Log only.'],
- ['Motion for an Unmoderated Caucus', 'unmod', ['min'], 'Maximum 20 minutes. The mover gives a 1-minute summary afterwards.'],
+ ['Motion for an Unmoderated Caucus', 'unmod', ['min'], 'Maximum 20 minutes. The proposer gives a 1-minute summary afterwards.'],
  ['Motion for a Consultation of the Whole', 'consult', ['topic', 'min'], 'Maximum 20 minutes, one speaker at a time.'],
  ['Motion for a Party Caucus', 'party', ['min'], 'Maximum 20 minutes. Each party gives a 1-minute address afterwards.'],
- ['Motion for a Moderated Caucus', 'mod', ['topic', 'min', 'per'], 'Maximum 20 minutes total, 2 minutes per speaker, at least two speakers.'],
+ ['Motion for a Moderated Caucus', 'mod', ['topic', 'min', 'per', 'pos'], 'Maximum 20 minutes total, 2 minutes per speaker, at least two speakers. The proposer must speak.'],
  ['Motion to Introduce Draft Bill', null, ['title'], 'Log only. Debate the bill on the GSL, then use the direct voting motion.'],
  ['Motion to Introduce Unfriendly Amendment', null, [], 'Log only.'],
  ['Motion to Table Substantive Document', null, [], 'Log only.'],
@@ -23,51 +25,86 @@ const M = [
  ['Motion for a Vote of No Confidence', 'noconf', [], 'Passing opens a division on whether the House retains confidence in the Prime Minister.']
 ];
 let sel = -1;
-function renderList() {
+$('p-prop').innerHTML = '<option value="">Choose proposer</option>' + c.delegates.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+
+function renderTypes() {
   $('mlist').innerHTML = M.map((m, i) => `<button data-i="${i}" class="${i === sel ? 'on' : ''}"><i>${i + 1}</i>${esc(m[0])}</button>`).join('');
 }
 function select(i) {
   sel = i; const m = M[i];
   $('mtitle').textContent = m[0]; $('mnote').textContent = m[3]; $('err').textContent = '';
   document.querySelectorAll('[data-f]').forEach(el => el.classList.toggle('hide', !m[2].includes(el.dataset.f)));
-  $('pass').disabled = $('fail').disabled = false;
-  $('pass').textContent = m[1] === 'noconf' ? 'Passes: enter division' : m[1] === 'bill' ? 'Passes: open voting' : 'Motion passes';
-  renderList();
+  $('add').disabled = false; $('add').textContent = m[4] ? 'Log point' : 'Add to floor';
+  renderTypes();
 }
 $('mlist').onclick = e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); };
-function logEntry(m, detail, result) {
-  c.motions.unshift({ t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), name: m[0], detail, result });
-  Store.save(c); renderLog();
-}
-function renderLog() {
-  $('lempty').style.display = c.motions.length ? 'none' : '';
-  $('log').innerHTML = c.motions.map(x => `<tr><td>${x.t}</td><td>${esc(x.name)}${x.detail ? `<br><span class="muted">${esc(x.detail)}</span>` : ''}</td><td>${x.result}</td></tr>`).join('');
-}
+
 const num = (id, lo, hi) => Math.min(hi, Math.max(lo, parseInt($(id).value, 10) || lo));
-function detail(m) {
-  const f = m[2], d = [];
-  if (f.includes('title') && $('p-title').value.trim()) d.push($('p-title').value.trim());
-  if (f.includes('topic') && $('p-topic').value.trim()) d.push($('p-topic').value.trim());
-  if (f.includes('min')) d.push(num('p-min', 1, 20) + ' min');
-  if (f.includes('per')) d.push(num('p-per', 10, 120) + ' s per speaker');
-  if (f.includes('sec')) d.push(num('p-sec', 10, 600) + ' s');
+function getF() { return { title: $('p-title').value.trim(), topic: $('p-topic').value.trim(), min: num('p-min', 1, 20), per: num('p-per', 10, 120), sec: num('p-sec', 10, 600), pos: $('p-pos').value }; }
+function detail(m, f) {
+  const d = [];
+  if (m[2].includes('title') && f.title) d.push(f.title);
+  if (m[2].includes('topic') && f.topic) d.push(f.topic);
+  if (m[2].includes('min')) d.push(f.min + ' min');
+  if (m[2].includes('per')) d.push(f.per + ' s per speaker, proposer speaks ' + f.pos);
+  if (m[2].includes('sec')) d.push(f.sec + ' s');
   return d.join(', ');
 }
-$('fail').onclick = () => { if (sel < 0) return; logEntry(M[sel], detail(M[sel]), 'Failed'); };
-$('pass').onclick = () => {
-  const m = M[sel], a = m[1], topic = $('p-topic').value.trim(), title = $('p-title').value.trim();
-  const caucus = o => { c.caucus = Object.assign({ spoken: [], perSec: 0, topic: '' }, o); };
-  if (a === 'mod') {
-    const tot = num('p-min', 1, 20) * 60, per = num('p-per', 10, 120);
-    if (tot < 2 * per) { $('err').textContent = 'Total time must allow at least two speakers.'; return; }
-    caucus({ type: 'mod', topic, totalSec: tot, perSec: per });
-  } else if (a === 'unmod' || a === 'party') caucus({ type: a, totalSec: num('p-min', 1, 20) * 60 });
-  else if (a === 'consult') caucus({ type: 'consult', topic, totalSec: num('p-min', 1, 20) * 60 });
-  else if (a === 'speaktime') c.speakingTime = num('p-sec', 10, 600);
-  logEntry(m, detail(m), 'Passed');
-  if (c.caucus && ['mod', 'unmod', 'party', 'consult'].includes(a)) { Store.save(c); location.href = 'caucus.html'; }
-  else if (a === 'bill') location.href = 'vote.html?type=bill&title=' + encodeURIComponent(title);
-  else if (a === 'noconf') location.href = 'vote.html?type=noconf';
-  else if (a === 'speaktime') $('err').textContent = 'GSL speaking time is now ' + c.speakingTime + ' seconds.';
+function logEntry(m, proposer, det, result) {
+  c.motions.unshift({ t: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), name: m[0], who: proposer ? dname(proposer) : '', detail: det, result });
+}
+function sortedFloor() {
+  return [...c.floor].sort((a, b) => a.idx - b.idx || b.tot - a.tot || b.spk - a.spk || a.seq - b.seq);
+}
+
+$('add').onclick = () => {
+  const m = M[sel], f = getF(), prop = +$('p-prop').value;
+  if (!prop) { $('err').textContent = 'Choose a proposer.'; return; }
+  if (m[1] === 'mod' && f.min * 60 < 2 * f.per) { $('err').textContent = 'Total time must allow at least two speakers.'; return; }
+  $('err').textContent = '';
+  if (m[4]) { logEntry(m, prop, '', 'Noted'); save(); render(); return; }
+  c.floor.push({ idx: sel, proposer: prop, f, seq: Date.now() + Math.random(), tot: m[2].includes('min') ? f.min * 60 : 0, spk: m[2].includes('per') ? Math.floor(f.min * 60 / f.per) : 0 });
+  save(); render();
 };
-renderList(); renderLog();
+
+function render() {
+  const list = sortedFloor();
+  $('fempty').style.display = list.length ? 'none' : '';
+  $('clear').classList.toggle('hide', !list.length);
+  $('floor').innerHTML = list.map((it, i) => `<li><span><b>${esc(M[it.idx][0])}</b><br><span class="muted">${esc(dname(it.proposer))}${detail(M[it.idx], it.f) ? ' · ' + esc(detail(M[it.idx], it.f)) : ''}</span></span><button class="ghost" data-rm="${it.seq}">Remove</button></li>`).join('');
+  const v = $('vbox');
+  v.classList.toggle('hide', !list.length);
+  if (list.length) {
+    const m = M[list[0].idx];
+    v.innerHTML = `<b>Now voting (${list.length} on the floor):</b> ${esc(m[0])}, proposed by ${esc(dname(list[0].proposer))}<div class="row" style="margin-top:.5rem"><button id="pass">${m[1] === 'noconf' ? 'Passes: enter division' : m[1] === 'bill' ? 'Passes: open voting' : 'Motion passes'}</button><button id="fail" class="ghost">Motion fails</button></div>`;
+  }
+  $('lempty').style.display = c.motions.length ? 'none' : '';
+  $('log').innerHTML = c.motions.map(x => `<tr><td>${x.t}</td><td>${esc(x.name)}${x.who ? `<br><span class="muted">${esc(x.who)}${x.detail ? ' · ' + esc(x.detail) : ''}</span>` : ''}</td><td>${x.result}</td></tr>`).join('');
+}
+$('vbox').onclick = e => {
+  const list = sortedFloor(); if (!list.length) return;
+  const it = list[0], m = M[it.idx], a = m[1], f = it.f;
+  if (e.target.id === 'fail') {
+    logEntry(m, it.proposer, detail(m, f), 'Failed');
+    c.floor = c.floor.filter(x => x !== c.floor.find(y => y.seq === it.seq));
+    save(); render();
+  } else if (e.target.id === 'pass') {
+    const base = { proposer: it.proposer, topic: f.topic, spoken: [], queue: [], perSec: 0, last: null };
+    if (a === 'mod') c.caucus = Object.assign(base, { type: 'mod', totalSec: f.min * 60, perSec: f.per, queue: f.pos === 'first' ? [it.proposer] : [], last: f.pos === 'last' ? it.proposer : null });
+    else if (a === 'unmod' || a === 'party' || a === 'consult') c.caucus = Object.assign(base, { type: a, totalSec: f.min * 60 });
+    else if (a === 'speaktime') c.speakingTime = f.sec;
+    logEntry(m, it.proposer, detail(m, f), 'Passed');
+    list.slice(1).reverse().forEach(o => logEntry(M[o.idx], o.proposer, detail(M[o.idx], o.f), 'Not reached'));
+    c.floor = []; save();
+    if (c.caucus && ['mod', 'unmod', 'party', 'consult'].includes(a)) location.href = 'caucus.html';
+    else if (a === 'bill') location.href = 'vote.html?type=bill&title=' + encodeURIComponent(f.title);
+    else if (a === 'noconf') location.href = 'vote.html?type=noconf';
+    else render();
+  }
+};
+$('floor').onclick = e => {
+  const s = e.target.dataset.rm; if (!s) return;
+  c.floor = c.floor.filter(x => String(x.seq) !== s); save(); render();
+};
+$('clear').onclick = () => { c.floor = []; save(); render(); };
+renderTypes(); render();
