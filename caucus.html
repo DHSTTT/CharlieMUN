@@ -18,8 +18,19 @@
     <h2 id="slabel">Speaker</h2>
     <div class="speaker" id="sname">Nobody speaking</div>
     <div class="timer sm" id="stimer">00:00</div>
-    <div class="row" style="justify-content:center"><button id="sstart" class="hide">Start 1-minute address</button><button id="send" disabled>End speech</button></div>
-    <div class="chips hide" id="chips"></div>
+    <div class="row" style="justify-content:center">
+      <button id="snext" class="hide">Next speaker</button>
+      <button id="sstart" class="hide">Start 1-minute address</button>
+      <button id="send" class="hide" disabled>End speech</button>
+    </div>
+  </div>
+  <div class="grid hide" id="modq">
+    <div class="panel"><h2>Speaking order</h2>
+      <ol class="queue" id="mq"></ol><p class="muted" id="qempty">Add speakers from the list.</p>
+      <p class="muted" id="spoken"></p></div>
+    <div class="panel"><h2>Add speakers</h2>
+      <input id="filter" placeholder="Filter delegations" aria-label="Filter delegations">
+      <div class="chips" id="chips"></div></div>
   </div>
 </main>
 <script src="js/store.js"></script><script src="js/caucus.js"></script></body></html>
