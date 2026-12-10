@@ -3,23 +3,35 @@
 <title>MUN Control – Motions</title><link rel="stylesheet" href="css/style.css"></head>
 <body><header></header>
 <main class="grid">
-  <section class="panel">
-    <h2>Points and motions, most to least disruptive</h2>
-    <div class="mlist" id="mlist"></div>
+  <section>
+    <div class="panel">
+      <h2>1. Call motions</h2>
+      <p class="muted">Select a motion type, choose the proposer, then add it to the floor. Repeat for every motion called, including several unmoderated or moderated caucuses.</p>
+      <div class="mlist" id="mlist"></div>
+    </div>
+    <div class="panel" id="form">
+      <h2 id="mtitle">Select a motion type</h2>
+      <p class="muted" id="mnote"></p>
+      <label for="p-prop">Proposer</label>
+      <select id="p-prop"></select>
+      <div data-f="title"><label for="p-title">Draft bill title</label><input id="p-title"></div>
+      <div data-f="topic"><label for="p-topic">Topic</label><input id="p-topic"></div>
+      <div data-f="min"><label for="p-min">Total duration (minutes, max 20)</label><input id="p-min" type="number" min="1" max="20" value="10"></div>
+      <div data-f="per"><label for="p-per">Seconds per speaker (max 120)</label><input id="p-per" type="number" min="10" max="120" value="60"></div>
+      <div data-f="pos"><label for="p-pos">Proposer speaks</label><select id="p-pos"><option value="first">First</option><option value="last">Last</option></select></div>
+      <div data-f="sec"><label for="p-sec">New speaking time (seconds)</label><input id="p-sec" type="number" min="10" max="600" value="60"></div>
+      <p class="muted" id="err" role="alert"></p>
+      <div class="row" style="margin-top:.8rem"><button id="add" disabled>Add to floor</button></div>
+    </div>
   </section>
   <section>
     <div class="panel">
-      <h2 id="mtitle">Select a motion</h2>
-      <p class="muted" id="mnote"></p>
-      <div id="fields">
-        <div data-f="title"><label for="p-title">Draft bill title</label><input id="p-title"></div>
-        <div data-f="topic"><label for="p-topic">Topic</label><input id="p-topic"></div>
-        <div data-f="min"><label for="p-min">Total duration (minutes, max 20)</label><input id="p-min" type="number" min="1" max="20" value="10"></div>
-        <div data-f="per"><label for="p-per">Seconds per speaker (max 120)</label><input id="p-per" type="number" min="10" max="120" value="60"></div>
-        <div data-f="sec"><label for="p-sec">New speaking time (seconds)</label><input id="p-sec" type="number" min="10" max="600" value="60"></div>
-      </div>
-      <p class="muted" id="err" role="alert"></p>
-      <div class="row" style="margin-top:.8rem"><button id="pass" disabled>Motion passes</button><button id="fail" class="ghost" disabled>Motion fails</button></div>
+      <h2>2. Motions on the floor</h2>
+      <p class="muted">Sorted by disruptiveness. Longer caucuses come first within a type, then more speakers.</p>
+      <div id="vbox" class="banner hide"></div>
+      <ol class="queue" id="floor"></ol>
+      <p class="muted" id="fempty">No motions on the floor.</p>
+      <div class="row" style="margin-top:.8rem"><button id="clear" class="ghost">Clear floor</button></div>
     </div>
     <div class="panel"><h2>Motion log</h2>
       <table><thead><tr><th>Time</th><th>Motion</th><th>Result</th></tr></thead><tbody id="log"></tbody></table>
