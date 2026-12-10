@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUN Control – Set up council</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header><strong>MUN Control</strong></header>
+<main><h1>Create a council</h1>
+<form class="panel" id="f">
+  <label for="name">Council name</label>
+  <input id="name" required placeholder="e.g. House of Commons">
+  <label for="del">Delegations (one per line)</label>
+  <textarea id="del" required placeholder="Labour&#10;Conservatives&#10;Republic of Singapore"></textarea>
+  <p class="muted" id="warn"></p>
+  <div class="row"><button type="submit">Create council and open GSL</button></div>
+</form></main>
+<script src="js/store.js"></script><script src="js/setup.js"></script></body></html>

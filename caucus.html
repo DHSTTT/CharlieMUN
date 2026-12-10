@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUN Control – Caucus</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header></header>
+<main>
+  <h1 id="title"></h1>
+  <div class="panel">
+    <p id="topic" class="muted"></p>
+    <div class="timer" id="ttimer">00:00</div>
+    <div class="row" style="justify-content:center">
+      <button id="tgl">Start</button>
+      <button id="ext" class="ghost">Extend 1 minute</button>
+      <button id="close" class="danger">Close caucus and return to GSL</button>
+    </div>
+    <p class="muted" id="note"></p>
+  </div>
+  <div class="panel" id="spk">
+    <h2 id="slabel">Speaker</h2>
+    <div class="speaker" id="sname">Nobody speaking</div>
+    <div class="timer sm" id="stimer">00:00</div>
+    <div class="row" style="justify-content:center"><button id="sstart" class="hide">Start 1-minute address</button><button id="send" disabled>End speech</button></div>
+    <div class="chips hide" id="chips"></div>
+  </div>
+</main>
+<script src="js/store.js"></script><script src="js/caucus.js"></script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUN Control – Voting</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header></header>
+<main>
+  <h1 id="title"></h1>
+  <div class="panel" id="voice">
+    <h2>Voice vote</h2>
+    <p class="muted">Members call "Aye" or "Nay". If the result is challenged or unclear, enter a division.</p>
+    <div class="row"><button id="vaye">The Ayes have it</button><button id="vnay" class="ghost">The Noes have it</button><button id="vdiv" class="danger">Challenged: enter division</button></div>
+  </div>
+  <div class="panel hide" id="div">
+    <h2>Division</h2>
+    <label for="thr">Required to pass</label>
+    <select id="thr" style="width:auto"><option value="simple">Simple majority of votes cast</option><option value="two">Two-thirds of votes cast</option></select>
+    <div class="big" id="tally"></div>
+    <div id="rows"></div>
+    <div class="row" style="margin-top:1rem"><button id="decl">Declare result</button></div>
+  </div>
+  <div class="panel hide" id="res"><h2>Result</h2><div class="big" id="rtext"></div><div class="row" style="justify-content:center" id="ract"></div></div>
+  <div class="panel"><h2>Vote history</h2><table><thead><tr><th>Time</th><th>Question</th><th>Method</th><th>Result</th></tr></thead><tbody id="hist"></tbody></table><p class="muted" id="hempty">No votes yet.</p></div>
+</main>
+<script src="js/store.js"></script><script src="js/vote.js"></script></body></html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUN Control – Speaker stats</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header></header>
+<main><h1>Speaker stats</h1>
+<div class="panel">
+  <p class="muted">GSL speeches are counted when a speech ends. Moderated caucus speeches are counted separately. Select a column heading to sort. Use − and + to correct GSL counts.</p>
+  <table><thead><tr>
+    <th data-k="name">Delegation</th><th data-k="count">GSL speeches</th><th data-k="seconds">GSL time</th><th data-k="avg">Average</th><th data-k="mod">Mod caucus</th><th>Adjust</th>
+  </tr></thead><tbody id="rows"></tbody></table>
+  <div class="row" style="margin-top:1rem"><button class="danger" id="reset">Reset all counts</button></div>
+</div></main>
+<script src="js/store.js"></script><script src="js/stats.js"></script></body></html>
